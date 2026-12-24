@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import secrets
 import sqlite3
+from threading import Lock
 import time
 from contextlib import closing
 
@@ -25,6 +26,7 @@ def snapshot(df):
 
 class PersistentMemory:
     def __init__(self, path, ttl=900, limit=256):
+        self._writer = Lock()
         self.path = Path(path)
         if not self.path.is_absolute() or not self.path.parent.is_dir():
             raise ValueError('Choose an absolute path inside a private directory')
@@ -38,7 +40,7 @@ class PersistentMemory:
             db.execute('CREATE TABLE IF NOT EXISTS turns (token TEXT PRIMARY KEY, owner TEXT, dataset TEXT, expires REAL, body TEXT)')
 
     def connect(self):
-        db = sqlite3.connect(self.path, timeout=1)
+        db = sqlite3.connect(self.path, timeout=5)
         db.execute('PRAGMA secure_delete=ON')
         return db
 
@@ -46,7 +48,8 @@ class PersistentMemory:
         key = secrets.token_urlsafe(24)
         body = json.dumps(turn, allow_nan=False)
         version = snapshot(df)
-        with closing(self.connect()) as db, db:
+        # Serialize local writers. SQLite still coordinates separate processes.
+        with self._writer, closing(self.connect()) as db, db:
             now = time.time()
             db.execute('DELETE FROM turns WHERE expires<=?', (now,))
             db.execute('INSERT INTO turns VALUES(?,?,?,?,?)',
