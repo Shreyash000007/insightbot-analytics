@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InsightBot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <section class="hero-copy">
+        <p class="eyebrow">Agentic Analytics Workspace</p>
+        <h1>Ask data questions in plain language and let the agent plan, analyze, validate, and report.</h1>
+        <p class="hero-text">Ask questions, inspect validated calculations, and create charts from the approved dataset.</p>
+      </section>
+      <aside class="hero-card">
+        <div class="status-row"><span class="status-dot" id="status-dot"></span><span id="status-text">Checking data status...</span></div>
+        <div class="meta-grid">
+          <div><span>Rows</span><strong id="meta-rows">-</strong></div>
+          <div><span>Columns</span><strong id="meta-columns">-</strong></div>
+          <div><span>Model</span><strong id="meta-model">-</strong></div>
+          <div><span>Refreshed</span><strong id="meta-refresh">-</strong></div>
+        </div>
+        <button id="refresh-data-btn" class="secondary-button" type="button">Refresh Data</button>
+      </aside>
+    </header>
+
+    <main class="workspace">
+      <section class="panel">
+        <div class="panel-head"><h2>Access</h2><p>Enter your assigned access token. It is kept only in this tab's memory. Refreshing data requires administrator access.</p></div>
+        <form id="access-form">
+          <input id="access-token" type="password" autocomplete="off" aria-label="Access token" required>
+          <button type="submit" class="primary-button">Connect</button>
+          <button id="disconnect-btn" type="button" class="secondary-button">Disconnect</button>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Ask a Goal</h2><p>Examples: row count, average revenue, totals by region, chart requests.</p></div>
+        <form id="analyze-form">
+          <textarea id="question" maxlength="500" placeholder="Ask something about your dataset..." required></textarea>
+          <p>Follow up with “by Department”, “for 2025” or “show a bar chart”.</p>
+          <label><input id="use-sql" type="checkbox"> Verify with SQL (sum, average, min, max or count)</label>
+          <button type="button" id="new-chat" class="secondary-button">New conversation</button>
+          <div class="form-footer"><span id="char-counter">0 / 500</span><button id="submit-btn" class="primary-button" type="submit">Run Analysis</button></div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Latest Result</h2><p>Review the answer and the tools used for the calculation. Unsupported questions may need clarification.</p></div>
+        <div id="message-box" class="message-box hidden"></div>
+        <div id="result-meta" class="result-meta hidden"></div>
+        <pre id="result-output" class="code-block empty">Your analysis output will appear here.</pre>
+        <details id="code-wrap" class="hidden"><summary>Generated Python Code</summary><pre id="result-code" class="code-block"></pre></details>
+        <details id="attempts-wrap" class="hidden"><summary>Execution Attempts</summary><div id="attempts-list" class="attempts-list"></div></details>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Charts</h2><p>Rendered from approved analysis results and returned as base64 images.</p></div>
+        <div id="charts-grid" class="empty-state"><p>No charts yet.</p></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Recent Questions</h2><p>Available in this tab until you disconnect or reload.</p></div>
+        <div id="history-list" class="empty-state"><p>No questions asked yet.</p></div>
+      </section>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

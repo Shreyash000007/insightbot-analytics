@@ -1,0 +1,40 @@
+name: InsightBot checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip check
+      - run: python -m unittest discover
+      - run: node test_frontend_security.cjs
+      - run: python holdout.py evaluation.json
+      - run: python -c "import json; assert json.load(open('evaluation.json'))['summary']['correct']==400"
+      - run: python -c "import data_analysis_ollama"
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        with:
+          name: insightbot-evaluation
+          path: evaluation.json
+          retention-days: 3
+  sql:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements.txt pyodbc
+      - run: python ci_sql.py
